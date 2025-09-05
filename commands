@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Inner Character</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .container {
+            max-width: 1024px;
+            margin: auto;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #1d4ed8;
+            animation: spin 1s ease infinite;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-6 min-h-screen flex flex-col items-center">
+    <div class="container bg-white rounded-xl shadow-lg p-8 space-y-8">
+        <header class="text-center">
+            <h1 class="text-4xl font-semibold text-gray-800 leading-tight">Your Inner Character</h1>
+            <p class="text-lg mt-2 text-gray-600">
+                Everyone has a powerful character living inside them. This is a safe space to explore what that character looks like and how it feels.
+            </p>
+        </header>
+
+        <section class="space-y-6">
+            <div class="form-group space-y-4">
+                <label for="char-name" class="block text-gray-700 font-medium">What is your character's name?</label>
+                <input type="text" id="char-name" placeholder="Suggested: The Guardian, The Wanderer, The Shadow" class="focus:ring-blue-500 focus:border-blue-500 rounded-md">
+            </div>
+            <div class="form-group space-y-4">
+                <label for="char-desc" class="block text-gray-700 font-medium">Describe what your character looks like.</label>
+                <textarea id="char-desc" rows="3" placeholder="Suggested: A creature made of swirling fog and moonlight with glowing eyes..." class="focus:ring-blue-500 focus:border-blue-500 rounded-md"></textarea>
+            </div>
+            <div class="form-group space-y-4">
+                <label for="char-happy" class="block text-gray-700 font-medium">How does this character act when it feels happy?</label>
+                <textarea id="char-happy" rows="3" placeholder="Suggested: It radiates light, floating and dancing with ease..." class="focus:ring-blue-500 focus:border-blue-500 rounded-md"></textarea>
+            </div>
+            <div class="form-group space-y-4">
+                <label for="char-angry" class="block text-gray-700 font-medium">How does this character act when it feels angry?</label>
+                <textarea id="char-angry" rows="3" placeholder="Suggested: It becomes rigid and sharp, with sparks of red light..." class="focus:ring-blue-500 focus:border-blue-500 rounded-md"></textarea>
+            </div>
+            <div class="form-group space-y-4">
+                <label for="char-anxious" class="block text-gray-700 font-medium">How does this character act when it feels anxious?</label>
+                <textarea id="char-anxious" rows="3" placeholder="Suggested: It shrinks and trembles, trying to hide in the shadows..." class="focus:ring-blue-500 focus:border-blue-500 rounded-md"></textarea>
+            </div>
+        </section>
+
+        <section class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+            <button id="btn-happy" class="flex-1 bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform transform hover:scale-105">
+                Generate Happy Image
+            </button>
+            <button id="btn-angry" class="flex-1 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform transform hover:scale-105">
+                Generate Angry Image
+            </button>
+            <button id="btn-anxious" class="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform transform hover:scale-105">
+                Generate Anxious Image
+            </button>
+        </section>
+
+        <div id="loading-area" class="flex justify-center items-center h-16 mt-4 hidden">
+            <div class="loading-spinner"></div>
+            <p id="loading-text" class="ml-4 text-lg text-gray-500">Generating images...</p>
+        </div>
+
+        <div id="image-results" class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8 hidden">
+            <div id="happy-result" class="bg-gray-50 p-6 rounded-lg shadow-inner flex flex-col items-center text-center">
+                <img id="happy-image" class="w-full h-auto rounded-lg shadow-md mb-4" alt="Happy Character">
+                <h3 class="text-xl font-semibold text-gray-800">The Happy Character</h3>
+                <p id="happy-blurb" class="text-gray-700 mt-2"></p>
+            </div>
+            <div id="angry-result" class="bg-gray-50 p-6 rounded-lg shadow-inner flex flex-col items-center text-center">
+                <img id="angry-image" class="w-full h-auto rounded-lg shadow-md mb-4" alt="Angry Character">
+                <h3 class="text-xl font-semibold text-gray-800">The Angry Character</h3>
+                <p id="angry-blurb" class="text-gray-700 mt-2"></p>
+            </div>
+            <div id="anxious-result" class="bg-gray-50 p-6 rounded-lg shadow-inner flex flex-col items-center text-center">
+                <img id="anxious-image" class="w-full h-auto rounded-lg shadow-md mb-4" alt="Anxious Character">
+                <h3 class="text-xl font-semibold text-gray-800">The Anxious Character</h3>
+                <p id="anxious-blurb" class="text-gray-700 mt-2"></p>
+            </div>
+        </div>
+
+        <div id="message-box" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-xl shadow-2xl z-50">
+            <h2 class="text-xl font-bold mb-2">Error</h2>
+            <p id="message-text" class="text-gray-700"></p>
+            <button onclick="document.getElementById('message-box').classList.add('hidden')" class="mt-4 bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // The API Key and URL are required to connect to the image generation service.
+        // Google Sites and Classroom's security policies often block these connections.
+        // Hosting this file on a platform like GitHub Pages will allow it to work as intended.
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=";
+        const API_KEY = ""; // If you have your own API key, paste it here.
+
+        const buttons = {
+            happy: document.getElementById('btn-happy'),
+            angry: document.getElementById('btn-angry'),
+            anxious: document.getElementById('btn-anxious')
+        };
+        const loadingArea = document.getElementById('loading-area');
+        const loadingText = document.getElementById('loading-text');
+        const resultsContainer = document.getElementById('image-results');
+
+        const inputElements = {
+            name: document.getElementById('char-name'),
+            desc: document.getElementById('char-desc'),
+            happy: document.getElementById('char-happy'),
+            angry: document.getElementById('char-angry'),
+            anxious: document.getElementById('char-anxious')
+        };
+
+        const imageElements = {
+            happy: document.getElementById('happy-image'),
+            angry: document.getElementById('angry-image'),
+            anxious: document.getElementById('anxious-image')
+        };
+        const blurbElements = {
+            happy: document.getElementById('happy-blurb'),
+            angry: document.getElementById('angry-blurb'),
+            anxious: document.getElementById('anxious-blurb')
+        };
+
+        let isGenerating = false;
+
+        function showMessage(text) {
+            const messageBox = document.getElementById('message-box');
+            document.getElementById('message-text').textContent = text;
+            messageBox.classList.remove('hidden');
+        }
+
+        async function generateAndDisplay(emotion) {
+            if (isGenerating) return;
+            isGenerating = true;
+            loadingArea.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            buttons.happy.disabled = true;
+            buttons.angry.disabled = true;
+            buttons.anxious.disabled = true;
+
+            try {
+                const name = inputElements.name.value || 'The Inner Character';
+                const description = inputElements.desc.value || 'A mystical creature made of light and shadow.';
+                const happyDesc = inputElements.happy.value || 'It glows brightly, a symbol of pure joy and inner peace.';
+                const angryDesc = inputElements.angry.value || 'It becomes sharp and jagged, with dark energy swirling around it.';
+                const anxiousDesc = inputElements.anxious.value || 'It shrinks into itself, trembling and shrouded in a soft gray cloud.';
+                
+                // Fetch the image for each emotion
+                const happyImagePromise = generateImage(name, description, happyDesc, 'happy');
+                const angryImagePromise = generateImage(name, description, angryDesc, 'angry');
+                const anxiousImagePromise = generateImage(name, description, anxiousDesc, 'anxious');
+
+                // Wait for all three to finish
+                const [happyData, angryData, anxiousData] = await Promise.all([happyImagePromise, angryImagePromise, anxiousImagePromise]);
+                
+                imageElements.happy.src = `data:image/png;base64,${happyData}`;
+                imageElements.angry.src = `data:image/png;base64,${angryData}`;
+                imageElements.anxious.src = `data:image/png;base64,${anxiousData}`;
+
+                // Generate and display blurbs
+                blurbElements.happy.textContent = `When feeling happy, ${name} is full of life and energy. This is a powerful, positive force that helps you connect with others and feel a sense of well-being. It is the part of you that knows how to find light in the world.`;
+                blurbElements.angry.textContent = `When feeling angry, ${name} is a clear signal that something is wrong. This strong, protective part of you acts as a shield, pushing back against what feels unfair or hurtful. It is the part of you that knows how to set boundaries and protect what matters.`;
+                blurbElements.anxious.textContent = `When feeling anxious, ${name} is trying to keep you safe from a potential threat. This inner character may feel overwhelmed and insecure, but it is ultimately a protective force. It is the part of you that is trying to anticipate and manage challenges, showing that you are aware and capable of protecting yourself.`;
+
+                resultsContainer.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error generating image:', error);
+                showMessage('An error occurred while generating the images. Please try again.');
+            } finally {
+                loadingArea.classList.add('hidden');
+                buttons.happy.disabled = false;
+                buttons.angry.disabled = false;
+                buttons.anxious.disabled = false;
+                isGenerating = false;
+            }
+        }
+        
+        async function generateImage(name, desc, emotionalDesc, emotion) {
+            const prompt = `A detailed, fantastical, and artistic depiction of a character named '${name}' that is described as '${desc}'. The character is currently feeling '${emotion}', and it expresses this by '${emotionalDesc}'. The style should be watercolor and vibrant, with soft lighting and a focus on emotion and atmosphere.`;
+            
+            const payload = {
+                instances: { prompt: prompt },
+                parameters: { "sampleCount": 1 }
+            };
+
+            const apiUrl = `${API_URL}${API_KEY}`;
+            let response;
+            try {
+                response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
+                if (!base64Data) {
+                    throw new Error('Image data not found in response.');
+                }
+                return base64Data;
+
+            } catch (error) {
+                console.error('Fetch error:', error);
+                throw error;
+            }
+        }
+
+        buttons.happy.addEventListener('click', () => generateAndDisplay('happy'));
+        buttons.angry.addEventListener('click', () => generateAndDisplay('angry'));
+        buttons.anxious.addEventListener('click', () => generateAndDisplay('anxious'));
+    </script>
+</body>
+</html>
